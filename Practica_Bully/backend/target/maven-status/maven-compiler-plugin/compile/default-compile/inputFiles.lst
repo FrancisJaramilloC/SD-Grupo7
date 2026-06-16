@@ -1,0 +1,11 @@
+/home/francisjaramilloc/Documentos/ProyectosU/SD-Grupo7/Practica_Bully/backend/src/main/java/com/bully/BullyApplication.java
+/home/francisjaramilloc/Documentos/ProyectosU/SD-Grupo7/Practica_Bully/backend/src/main/java/com/bully/config/ClusterProperties.java
+/home/francisjaramilloc/Documentos/ProyectosU/SD-Grupo7/Practica_Bully/backend/src/main/java/com/bully/config/WebSocketConfig.java
+/home/francisjaramilloc/Documentos/ProyectosU/SD-Grupo7/Practica_Bully/backend/src/main/java/com/bully/controller/ElectionWebSocketHandler.java
+/home/francisjaramilloc/Documentos/ProyectosU/SD-Grupo7/Practica_Bully/backend/src/main/java/com/bully/controller/ProcesoController.java
+/home/francisjaramilloc/Documentos/ProyectosU/SD-Grupo7/Practica_Bully/backend/src/main/java/com/bully/domain/model/Proceso.java
+/home/francisjaramilloc/Documentos/ProyectosU/SD-Grupo7/Practica_Bully/backend/src/main/java/com/bully/dto/EstadoRed.java
+/home/francisjaramilloc/Documentos/ProyectosU/SD-Grupo7/Practica_Bully/backend/src/main/java/com/bully/dto/MensajeRed.java
+/home/francisjaramilloc/Documentos/ProyectosU/SD-Grupo7/Practica_Bully/backend/src/main/java/com/bully/service/BullyElectionService.java
+/home/francisjaramilloc/Documentos/ProyectosU/SD-Grupo7/Practica_Bully/backend/src/main/java/com/bully/service/ClusterElectionService.java
+/home/francisjaramilloc/Documentos/ProyectosU/SD-Grupo7/Practica_Bully/backend/src/main/java/com/bully/service/ProcessClient.java

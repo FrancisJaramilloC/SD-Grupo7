@@ -1,0 +1,55 @@
+version: "3.8"
+
+services:
+  gateway:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: "distributed"
+      CLUSTER_PROCESS_URLS: "http://process1:8081,http://process2:8082,http://process3:8083,http://process4:8084,http://process5:8085"
+
+  process1:
+    build: ./process
+    ports:
+      - "8081:8081"
+    environment:
+      SERVER_PORT: 8081
+      PROCESS_ID: 1
+      PROCESS_PEERS: "http://process2:8082,http://process3:8083,http://process4:8084,http://process5:8085"
+
+  process2:
+    build: ./process
+    ports:
+      - "8082:8082"
+    environment:
+      SERVER_PORT: 8082
+      PROCESS_ID: 2
+      PROCESS_PEERS: "http://process1:8081,http://process3:8083,http://process4:8084,http://process5:8085"
+
+  process3:
+    build: ./process
+    ports:
+      - "8083:8083"
+    environment:
+      SERVER_PORT: 8083
+      PROCESS_ID: 3
+      PROCESS_PEERS: "http://process1:8081,http://process2:8082,http://process4:8084,http://process5:8085"
+
+  process4:
+    build: ./process
+    ports:
+      - "8084:8084"
+    environment:
+      SERVER_PORT: 8084
+      PROCESS_ID: 4
+      PROCESS_PEERS: "http://process1:8081,http://process2:8082,http://process3:8083,http://process5:8085"
+
+  process5:
+    build: ./process
+    ports:
+      - "8085:8085"
+    environment:
+      SERVER_PORT: 8085
+      PROCESS_ID: 5
+      PROCESS_PEERS: "http://process1:8081,http://process2:8082,http://process3:8083,http://process4:8084"

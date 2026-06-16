@@ -1,0 +1,70 @@
+package com.bully.service;
+
+import com.bully.domain.model.Proceso;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestTemplate;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+/**
+ * Cliente HTTP para comunicarse con procesos remotos en un cluster real.
+ * Se utiliza cuando la aplicacion opera en modo distribuido.
+ */
+@Component
+public class ProcessClient {
+
+    private final RestTemplate restTemplate = new RestTemplate();
+
+    /**
+     * Obtiene el estado de todos los procesos remotos en el cluster.
+     *
+     * @param urls Lista de URLs base de los procesos (indice = ID - 1)
+     * @return Lista de estados de los procesos
+     */
+    public List<Proceso> obtenerEstados(List<String> urls) {
+        return IntStream.range(0, urls.size())
+                .mapToObj(i -> {
+                    try {
+                        Proceso p = restTemplate.getForObject(urls.get(i) + "/api/process/state", Proceso.class);
+                        if (p != null) return p;
+                    } catch (Exception ignored) {}
+                    return new Proceso(i + 1);
+                })
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Obtiene el estado de un proceso remoto especifico.
+     *
+     * @param url URL base del proceso
+     * @return Estado del proceso, o un objeto por defecto si falla la conexion
+     */
+    public Proceso obtenerEstado(String url, int id) {
+        try {
+            Proceso p = restTemplate.getForObject(url + "/api/process/state", Proceso.class);
+            if (p != null) return p;
+        } catch (Exception ignored) {}
+        return new Proceso(id);
+    }
+
+    public void desactivar(String url) {
+        try {
+            restTemplate.postForEntity(url + "/api/process/deactivate", null, Void.class);
+        } catch (Exception ignored) {}
+    }
+
+    public void activar(String url) {
+        try {
+            restTemplate.postForEntity(url + "/api/process/activate", null, Void.class);
+        } catch (Exception ignored) {}
+    }
+
+    public void iniciarEleccion(String url) {
+        try {
+            restTemplate.postForEntity(url + "/api/process/start-election", null, Void.class);
+        } catch (Exception ignored) {}
+    }
+}
