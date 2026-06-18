@@ -301,4 +301,115 @@ public class BullyElectionService {
             Thread.sleep(500);
         } catch (InterruptedException ignored) {}
     }
+
+    /**
+     * Transmite un mensaje del algoritmo desde un proceso remoto hacia la UI,
+     * registra las métricas e induce una actualización de topología si es necesario.
+     */
+    public void enviarMensajeDesdeProceso(String remitente, String tipo, String destinatario) {
+        if (!"STATE_UPDATE".equals(tipo)) {
+            incrementarContadorMensajes();
+        }
+        webSocketHandler.enviarMensaje(remitente, tipo, destinatario);
+        if ("COORDINATOR".equals(tipo) || "STATE_UPDATE".equals(tipo)) {
+            webSocketHandler.enviarMensaje("SISTEMA", "STATE_UPDATE", "ALL");
+        }
+    }
+
+    /**
+     * Cambia el estado honesto/bizantino de un nodo.
+     */
+    public void toggleByzantine(int id) {
+        Proceso p = obtenerProcesoPorId(id);
+        if (p != null) {
+            p.setBizantino(!p.isBizantino());
+            notificarCambioEstado();
+        }
+    }
+
+    /**
+     * Ejecuta una simulación local del consenso bizantino, calculando la matriz
+     * de votos y el acuerdo de los nodos honestos en base al algoritmo.
+     */
+    public Map<String, Object> iniciarConsenso(String votoHonesto) {
+        List<Proceso> activos = procesos.stream()
+                .filter(Proceso::isActivo)
+                .collect(Collectors.toList());
+
+        Map<Integer, Map<Integer, String>> votosMatrix = new java.util.HashMap<>();
+        Map<Integer, String> decisiones = new java.util.HashMap<>();
+
+        // Inicializar la matriz para cada emisor (sender)
+        for (Proceso sender : activos) {
+            votosMatrix.put(sender.getId(), new java.util.HashMap<>());
+        }
+
+        // Llenar la matriz de votos cruzados
+        for (Proceso receiver : activos) {
+            for (Proceso sender : activos) {
+                String vote;
+                if (!sender.isBizantino()) {
+                    vote = votoHonesto;
+                } else {
+                    // Bizantino: Envía SI a los impares, NO a los pares
+                    vote = (receiver.getId() % 2 == 1) ? "SI" : "NO";
+                }
+                votosMatrix.get(sender.getId()).put(receiver.getId(), vote);
+            }
+        }
+
+        // Calcular la decisión local de cada proceso receptor
+        for (Proceso receiver : activos) {
+            long siCount = 0;
+            long noCount = 0;
+            for (Proceso sender : activos) {
+                String vote = votosMatrix.get(sender.getId()).get(receiver.getId());
+                if ("SI".equals(vote)) {
+                    siCount++;
+                } else if ("NO".equals(vote)) {
+                    noCount++;
+                }
+            }
+            String decision = (siCount > noCount) ? "SI" : "NO";
+            decisiones.put(receiver.getId(), decision);
+        }
+
+        // Evaluar si los nodos honestos lograron llegar a consenso
+        List<Proceso> honestosActivos = activos.stream()
+                .filter(p -> !p.isBizantino())
+                .collect(Collectors.toList());
+
+        boolean consensoAlcanzado = true;
+        if (!honestosActivos.isEmpty()) {
+            String primeraDecision = decisiones.get(honestosActivos.get(0).getId());
+            for (Proceso honesto : honestosActivos) {
+                if (!decisiones.get(honesto.getId()).equals(primeraDecision)) {
+                    consensoAlcanzado = false;
+                    break;
+                }
+            }
+        }
+
+        // Simulación visual en segundo plano para animar el intercambio de mensajes en la UI
+        new Thread(() -> {
+            for (Proceso receiver : activos) {
+                for (Proceso sender : activos) {
+                    String vote = votosMatrix.get(sender.getId()).get(receiver.getId());
+                    webSocketHandler.enviarMensaje("P" + receiver.getId(), "SOLICITAR_VOTO", "P" + sender.getId());
+                    incrementarContadorMensajes();
+                    try { Thread.sleep(80); } catch (Exception ignored) {}
+                    webSocketHandler.enviarMensaje("P" + sender.getId(), "RESPONDER_VOTO:" + vote, "P" + receiver.getId());
+                    incrementarContadorMensajes();
+                    try { Thread.sleep(80); } catch (Exception ignored) {}
+                }
+            }
+            webSocketHandler.enviarMensaje("SISTEMA", "STATE_UPDATE", "ALL");
+        }).start();
+
+        Map<String, Object> resultado = new java.util.HashMap<>();
+        resultado.put("votosMatrix", votosMatrix);
+        resultado.put("decisiones", decisiones);
+        resultado.put("consensoAlcanzado", consensoAlcanzado);
+        return resultado;
+    }
 }

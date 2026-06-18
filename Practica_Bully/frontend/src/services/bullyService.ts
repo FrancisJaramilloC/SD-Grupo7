@@ -51,3 +51,20 @@ export function conectarWebSocket(
 
   return ws
 }
+
+export async function toggleByzantineProceso(id: number): Promise<void> {
+  await fetch(`${API_BASE}/procesos/${id}/toggle-byzantine`, { method: 'POST' })
+}
+
+export async function iniciarConsenso(votoHonesto: string): Promise<{
+  votosMatrix: Record<number, Record<number, string>>
+  decisiones: Record<number, string>
+  consensoAlcanzado: boolean
+}> {
+  const res = await fetch(`${API_BASE}/procesos/iniciar-consenso`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ votoHonesto }),
+  })
+  return res.json()
+}

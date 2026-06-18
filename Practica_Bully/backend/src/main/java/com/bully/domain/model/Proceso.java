@@ -10,6 +10,7 @@ public class Proceso {
     private int id;
     private boolean activo;
     private boolean coordinador;
+    private boolean bizantino;
 
     public Proceso() {}
 
@@ -17,6 +18,7 @@ public class Proceso {
         this.id = id;
         this.activo = true;
         this.coordinador = false;
+        this.bizantino = false;
     }
 
     public int getId() {
@@ -41,5 +43,13 @@ public class Proceso {
 
     public void setCoordinador(boolean coordinador) {
         this.coordinador = coordinador;
+    }
+
+    public boolean isBizantino() {
+        return bizantino;
+    }
+
+    public void setBizantino(boolean bizantino) {
+        this.bizantino = bizantino;
     }
 }

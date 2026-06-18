@@ -66,4 +66,28 @@ public class ProcessController {
     public ResponseEntity<Void> health() {
         return ResponseEntity.ok().build();
     }
+
+    @PostMapping("/toggle-byzantine")
+    public ResponseEntity<Void> toggleByzantine() {
+        processService.setBizantino(!processService.isBizantino());
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/vote")
+    public ResponseEntity<java.util.Map<String, String>> getVote(@RequestParam("fromId") int fromId) {
+        String vote = processService.getVoteFor(fromId);
+        return ResponseEntity.ok(java.util.Map.of("vote", vote));
+    }
+
+    @PostMapping("/start-consensus")
+    public ResponseEntity<Void> startConsensus(@RequestBody java.util.Map<String, String> request) {
+        String votoHonesto = request.getOrDefault("votoHonesto", "SI");
+        processService.ejecutarRondaConsenso(votoHonesto);
+        return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/consensus-results")
+    public ResponseEntity<java.util.Map<String, Object>> getConsensusResults() {
+        return ResponseEntity.ok(processService.getConsensusResults());
+    }
 }

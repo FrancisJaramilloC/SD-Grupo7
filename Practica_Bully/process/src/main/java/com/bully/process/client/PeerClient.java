@@ -1,5 +1,6 @@
 package com.bully.process.client;
 
+import com.bully.process.config.ProcessConfig;
 import com.bully.process.dto.ElectionMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +16,11 @@ public class PeerClient {
 
     private static final Logger log = LoggerFactory.getLogger(PeerClient.class);
     private final RestTemplate restTemplate = new RestTemplate();
+    private final ProcessConfig processConfig;
+
+    public PeerClient(ProcessConfig processConfig) {
+        this.processConfig = processConfig;
+    }
 
     /**
      * Envia un mensaje ELECTION a un proceso par.
@@ -25,7 +31,8 @@ public class PeerClient {
      * @return true si el peer respondio correctamente, false en caso contrario
      */
     public boolean sendElection(String peerUrl, int senderId, int receiverId) {
-        return send("/api/process/receive-election", new ElectionMessage("ELECTION", senderId, receiverId));
+        reportEvent("P" + senderId, "ELECTION", "P" + receiverId);
+        return send(peerUrl, "/api/process/receive-election", new ElectionMessage("ELECTION", senderId, receiverId));
     }
 
     /**
@@ -37,7 +44,8 @@ public class PeerClient {
      * @return true si el peer respondio correctamente, false en caso contrario
      */
     public boolean sendOk(String peerUrl, int senderId, int receiverId) {
-        return send("/api/process/receive-ok", new ElectionMessage("OK", senderId, receiverId));
+        reportEvent("P" + senderId, "OK", "P" + receiverId);
+        return send(peerUrl, "/api/process/receive-ok", new ElectionMessage("OK", senderId, receiverId));
     }
 
     /**
@@ -49,17 +57,75 @@ public class PeerClient {
      * @return true si el peer respondio correctamente, false en caso contrario
      */
     public boolean sendCoordinator(String peerUrl, int coordinatorId, int receiverId) {
-        return send("/api/process/receive-coordinator",
+        reportEvent("P" + coordinatorId, "COORDINATOR", "P" + receiverId);
+        return send(peerUrl, "/api/process/receive-coordinator",
                 new ElectionMessage("COORDINATOR", coordinatorId, receiverId));
     }
 
-    private boolean send(String path, ElectionMessage message) {
+    /**
+     * Obtiene el voto de un peer de forma síncrona.
+     */
+    public String getVoteFromPeer(String peerUrl, int fromId) {
         try {
-            restTemplate.postForEntity(path, message, Void.class);
+            @SuppressWarnings("unchecked")
+            java.util.Map<String, String> response = restTemplate.getForObject(
+                    peerUrl + "/api/process/vote?fromId=" + fromId,
+                    java.util.Map.class
+            );
+            if (response != null && response.containsKey("vote")) {
+                String vote = response.get("vote");
+                int peerId = parseIdFromUrl(peerUrl);
+                reportEvent("P" + fromId, "SOLICITAR_VOTO", "P" + peerId);
+                reportEvent("P" + peerId, "RESPONDER_VOTO:" + vote, "P" + fromId);
+                return vote;
+            }
+        } catch (Exception e) {
+            log.warn("No se pudo obtener el voto de {}: {}", peerUrl, e.getMessage());
+        }
+        return "INACTIVO";
+    }
+
+    private int parseIdFromUrl(String url) {
+        try {
+            String cleanUrl = url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
+            int lastColon = cleanUrl.lastIndexOf(':');
+            if (lastColon != -1) {
+                String portStr = cleanUrl.substring(lastColon + 1);
+                return Integer.parseInt(portStr) - 8080;
+            }
+        } catch (Exception ignored) {}
+        return 0;
+    }
+
+    private boolean send(String peerUrl, String path, ElectionMessage message) {
+        try {
+            restTemplate.postForEntity(peerUrl + path, message, Void.class);
             return true;
         } catch (Exception e) {
-            log.warn("No se pudo enviar mensaje a {}: {}", path, e.getMessage());
+            log.warn("No se pudo enviar mensaje a {}{}: {}", peerUrl, path, e.getMessage());
             return false;
         }
+    }
+
+    /**
+     * Reporta un evento de red de forma asíncrona al Gateway para su visualización en el frontend.
+     */
+    private void reportEvent(String remitente, String tipo, String destinatario) {
+        String gatewayUrl = processConfig.getGatewayUrl();
+        if (gatewayUrl == null || gatewayUrl.isEmpty()) {
+            return;
+        }
+        new Thread(() -> {
+            try {
+                java.util.Map<String, String> body = java.util.Map.of(
+                        "remitente", remitente,
+                        "tipo", tipo,
+                        "destinatario", destinatario
+                );
+                restTemplate.postForEntity(gatewayUrl + "/api/procesos/evento", body, Void.class);
+            } catch (Exception e) {
+                log.debug("No se pudo reportar evento al gateway: {}", e.getMessage());
+            }
+        }).start();
     }
 }

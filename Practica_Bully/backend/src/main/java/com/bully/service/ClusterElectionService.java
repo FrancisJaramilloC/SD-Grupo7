@@ -61,4 +61,88 @@ public class ClusterElectionService {
             processClient.iniciarEleccion(urls.get(idInicio - 1));
         }
     }
+
+    public void toggleByzantine(int id) {
+        List<String> urls = clusterProperties.getProcessUrls();
+        if (id >= 1 && id <= urls.size()) {
+            processClient.toggleByzantine(urls.get(id - 1));
+        }
+    }
+
+    public java.util.Map<String, Object> iniciarConsenso(String votoHonesto) {
+        List<String> urls = clusterProperties.getProcessUrls();
+        
+        // 1. Obtener estados de los nodos para identificar los activos
+        List<Proceso> procesos = processClient.obtenerEstados(urls);
+        java.util.List<Integer> activosIds = procesos.stream()
+                .filter(Proceso::isActivo)
+                .map(Proceso::getId)
+                .collect(java.util.stream.Collectors.toList());
+
+        // 2. Iniciar consenso en paralelo en cada nodo activo
+        activosIds.parallelStream().forEach(id -> {
+            try {
+                processClient.iniciarConsenso(urls.get(id - 1), votoHonesto);
+            } catch (Exception ignored) {}
+        });
+
+        // Dar un pequeño margen para que finalicen las llamadas cruzadas HTTP
+        try {
+            Thread.sleep(600);
+        } catch (InterruptedException ignored) {}
+
+        // 3. Recopilar resultados de cada nodo activo
+        java.util.Map<Integer, java.util.Map<Integer, String>> votosMatrix = new java.util.HashMap<>();
+        java.util.Map<Integer, String> decisiones = new java.util.HashMap<>();
+
+        // Inicializar filas de la matriz por emisor (sender)
+        for (Integer senderId : activosIds) {
+            votosMatrix.put(senderId, new java.util.HashMap<>());
+        }
+
+        for (Integer receiverId : activosIds) {
+            try {
+                java.util.Map<String, Object> res = processClient.obtenerResultadosConsenso(urls.get(receiverId - 1));
+                if (res != null && !res.isEmpty()) {
+                    String decision = (String) res.get("decisionLocal");
+                    decisiones.put(receiverId, decision);
+
+                    @SuppressWarnings("unchecked")
+                    java.util.Map<String, String> votosRecibidos = (java.util.Map<String, String>) res.get("votosRecibidos");
+                    if (votosRecibidos != null) {
+                        for (java.util.Map.Entry<String, String> entry : votosRecibidos.entrySet()) {
+                            int senderId = Integer.parseInt(entry.getKey());
+                            String vote = entry.getValue();
+                            if (votosMatrix.containsKey(senderId)) {
+                                votosMatrix.get(senderId).put(receiverId, vote);
+                            }
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+
+        // 4. Evaluar consenso de la mayoría honesta
+        java.util.List<Proceso> honestosActivos = procesos.stream()
+                .filter(p -> p.isActivo() && !p.isBizantino())
+                .collect(java.util.stream.Collectors.toList());
+
+        boolean consensoAlcanzado = true;
+        if (!honestosActivos.isEmpty()) {
+            String primeraDecision = decisiones.get(honestosActivos.get(0).getId());
+            for (Proceso honesto : honestosActivos) {
+                String decision = decisiones.get(honesto.getId());
+                if (decision == null || !decision.equals(primeraDecision)) {
+                    consensoAlcanzado = false;
+                    break;
+                }
+            }
+        }
+
+        java.util.Map<String, Object> resultado = new java.util.HashMap<>();
+        resultado.put("votosMatrix", votosMatrix);
+        resultado.put("decisiones", decisiones);
+        resultado.put("consensoAlcanzado", consensoAlcanzado);
+        return resultado;
+    }
 }

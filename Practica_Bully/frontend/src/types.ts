@@ -2,6 +2,7 @@ export interface Proceso {
   id: number
   activo: boolean
   coordinador: boolean
+  bizantino: boolean
 }
 
 export interface MensajeRed {

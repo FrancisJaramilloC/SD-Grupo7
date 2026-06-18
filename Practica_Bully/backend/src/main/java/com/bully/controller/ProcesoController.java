@@ -95,4 +95,39 @@ public class ProcesoController {
         }
         return ResponseEntity.ok(Map.of("mensaje", "Eleccion iniciada desde P" + procesoInicio));
     }
+
+    /**
+     * Recibe eventos/mensajes de la red que ocurren en los procesos reales en el cluster
+     * y los retransmite al frontend a través de WebSockets.
+     */
+    @PostMapping("/evento")
+    public ResponseEntity<Void> recibirEvento(@RequestBody Map<String, String> request) {
+        String remitente = request.get("remitente");
+        String tipo = request.get("tipo");
+        String destinatario = request.get("destinatario");
+        bullyElectionService.enviarMensajeDesdeProceso(remitente, tipo, destinatario);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/{id}/toggle-byzantine")
+    public ResponseEntity<Void> toggleByzantine(@PathVariable("id") int id) {
+        if (isModoDistribuido()) {
+            clusterElectionService.toggleByzantine(id);
+        } else {
+            bullyElectionService.toggleByzantine(id);
+        }
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/iniciar-consenso")
+    public ResponseEntity<Map<String, Object>> iniciarConsenso(@RequestBody Map<String, String> request) {
+        String votoHonesto = request.getOrDefault("votoHonesto", "SI");
+        Map<String, Object> resultado;
+        if (isModoDistribuido()) {
+            resultado = clusterElectionService.iniciarConsenso(votoHonesto);
+        } else {
+            resultado = bullyElectionService.iniciarConsenso(votoHonesto);
+        }
+        return ResponseEntity.ok(resultado);
+    }
 }

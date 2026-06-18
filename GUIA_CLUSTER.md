@@ -111,7 +111,8 @@ cd sd-grupo7/Practica_Bully/process
 java -jar target/bully-process-1.0.0.jar \
   --server.port=8081 \
   --process.id=1 \
-  --process.peers=http://192.168.1.102:8082,http://192.168.1.103:8083,http://192.168.1.104:8084,http://192.168.1.105:8085
+  --process.peers=http://192.168.1.102:8082,http://192.168.1.103:8083,http://192.168.1.104:8084,http://192.168.1.105:8085 \
+  --process.gateway-url=http://192.168.1.100:8080
 ```
 
 ### Máquina P2 (192.168.1.102)
@@ -120,7 +121,8 @@ java -jar target/bully-process-1.0.0.jar \
 java -jar target/bully-process-1.0.0.jar \
   --server.port=8082 \
   --process.id=2 \
-  --process.peers=http://192.168.1.101:8081,http://192.168.1.103:8083,http://192.168.1.104:8084,http://192.168.1.105:8085
+  --process.peers=http://192.168.1.101:8081,http://192.168.1.103:8083,http://192.168.1.104:8084,http://192.168.1.105:8085 \
+  --process.gateway-url=http://192.168.1.100:8080
 ```
 
 ### Máquina P3 (192.168.1.103)
@@ -129,7 +131,8 @@ java -jar target/bully-process-1.0.0.jar \
 java -jar target/bully-process-1.0.0.jar \
   --server.port=8083 \
   --process.id=3 \
-  --process.peers=http://192.168.1.101:8081,http://192.168.1.102:8082,http://192.168.1.104:8084,http://192.168.1.105:8085
+  --process.peers=http://192.168.1.101:8081,http://192.168.1.102:8082,http://192.168.1.104:8084,http://192.168.1.105:8085 \
+  --process.gateway-url=http://192.168.1.100:8080
 ```
 
 ### Máquina P4 (192.168.1.104)
@@ -138,7 +141,8 @@ java -jar target/bully-process-1.0.0.jar \
 java -jar target/bully-process-1.0.0.jar \
   --server.port=8084 \
   --process.id=4 \
-  --process.peers=http://192.168.1.101:8081,http://192.168.1.102:8082,http://192.168.1.103:8083,http://192.168.1.105:8085
+  --process.peers=http://192.168.1.101:8081,http://192.168.1.102:8082,http://192.168.1.103:8083,http://192.168.1.105:8085 \
+  --process.gateway-url=http://192.168.1.100:8080
 ```
 
 ### Máquina P5 (192.168.1.105)
@@ -147,7 +151,8 @@ java -jar target/bully-process-1.0.0.jar \
 java -jar target/bully-process-1.0.0.jar \
   --server.port=8085 \
   --process.id=5 \
-  --process.peers=http://192.168.1.101:8081,http://192.168.1.102:8082,http://192.168.1.103:8083,http://192.168.1.104:8084
+  --process.peers=http://192.168.1.101:8081,http://192.168.1.102:8082,http://192.168.1.103:8083,http://192.168.1.104:8084 \
+  --process.gateway-url=http://192.168.1.100:8080
 ```
 
 ### Verificar que cada proceso está vivo

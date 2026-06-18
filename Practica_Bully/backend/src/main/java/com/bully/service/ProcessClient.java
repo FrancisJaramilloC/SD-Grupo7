@@ -31,7 +31,9 @@ public class ProcessClient {
                         Proceso p = restTemplate.getForObject(urls.get(i) + "/api/process/state", Proceso.class);
                         if (p != null) return p;
                     } catch (Exception ignored) {}
-                    return new Proceso(i + 1);
+                    Proceso fallback = new Proceso(i + 1);
+                    fallback.setActivo(false);
+                    return fallback;
                 })
                 .collect(Collectors.toList());
     }
@@ -47,7 +49,9 @@ public class ProcessClient {
             Proceso p = restTemplate.getForObject(url + "/api/process/state", Proceso.class);
             if (p != null) return p;
         } catch (Exception ignored) {}
-        return new Proceso(id);
+        Proceso fallback = new Proceso(id);
+        fallback.setActivo(false);
+        return fallback;
     }
 
     public void desactivar(String url) {
@@ -66,5 +70,26 @@ public class ProcessClient {
         try {
             restTemplate.postForEntity(url + "/api/process/start-election", null, Void.class);
         } catch (Exception ignored) {}
+    }
+
+    public void toggleByzantine(String url) {
+        try {
+            restTemplate.postForEntity(url + "/api/process/toggle-byzantine", null, Void.class);
+        } catch (Exception ignored) {}
+    }
+
+    public void iniciarConsenso(String url, String votoHonesto) {
+        try {
+            java.util.Map<String, String> body = java.util.Map.of("votoHonesto", votoHonesto);
+            restTemplate.postForEntity(url + "/api/process/start-consensus", body, Void.class);
+        } catch (Exception ignored) {}
+    }
+
+    @SuppressWarnings("unchecked")
+    public java.util.Map<String, Object> obtenerResultadosConsenso(String url) {
+        try {
+            return restTemplate.getForObject(url + "/api/process/consensus-results", java.util.Map.class);
+        } catch (Exception ignored) {}
+        return java.util.Map.of();
     }
 }

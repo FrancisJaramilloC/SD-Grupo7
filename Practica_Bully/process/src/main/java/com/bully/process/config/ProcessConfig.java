@@ -16,6 +16,7 @@ public class ProcessConfig {
     private int id;
     private List<String> peers;
     private int timeoutMs = 3000;
+    private String gatewayUrl;
 
     public int getId() {
         return id;
@@ -39,5 +40,13 @@ public class ProcessConfig {
 
     public void setTimeoutMs(int timeoutMs) {
         this.timeoutMs = timeoutMs;
+    }
+
+    public String getGatewayUrl() {
+        return gatewayUrl;
+    }
+
+    public void setGatewayUrl(String gatewayUrl) {
+        this.gatewayUrl = gatewayUrl;
     }
 }

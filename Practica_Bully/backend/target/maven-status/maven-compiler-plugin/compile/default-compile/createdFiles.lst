@@ -2,10 +2,10 @@ com/bully/dto/EstadoRed.class
 com/bully/controller/ElectionWebSocketHandler.class
 com/bully/config/ClusterProperties.class
 com/bully/config/WebSocketConfig.class
-com/bully/controller/ProcesoController.class
 com/bully/service/BullyElectionService.class
-com/bully/service/ProcessClient.class
+com/bully/controller/ProcesoController.class
 com/bully/dto/MensajeRed.class
+com/bully/service/ProcessClient.class
 com/bully/BullyApplication.class
 com/bully/domain/model/Proceso.class
 com/bully/service/ClusterElectionService.class

@@ -55,7 +55,7 @@ public class ElectionWebSocketHandler extends TextWebSocketHandler {
             if (sesion.isOpen()) {
                 try {
                     sesion.sendMessage(textMessage);
-                } catch (IOException ignored) {}
+                } catch (Exception ignored) {}
             }
         }
     }
