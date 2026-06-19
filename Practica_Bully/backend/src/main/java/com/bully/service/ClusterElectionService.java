@@ -127,6 +127,10 @@ public class ClusterElectionService {
                 .filter(p -> p.isActivo() && !p.isBizantino())
                 .collect(java.util.stream.Collectors.toList());
 
+        int f = activosIds.size() - honestosActivos.size();
+        int N = activosIds.size();
+        boolean lamportCumplida = N >= 3 * f + 1;
+
         boolean consensoAlcanzado = true;
         if (!honestosActivos.isEmpty()) {
             String primeraDecision = decisiones.get(honestosActivos.get(0).getId());
@@ -137,6 +141,10 @@ public class ClusterElectionService {
                     break;
                 }
             }
+        }
+        // Si la condición de Lamport está violada y hay bizantinos, el consenso no es seguro
+        if (!lamportCumplida && f > 0) {
+            consensoAlcanzado = false;
         }
 
         java.util.Map<String, Object> resultado = new java.util.HashMap<>();

@@ -16,7 +16,15 @@ import java.util.stream.IntStream;
 @Component
 public class ProcessClient {
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate;
+
+    public ProcessClient() {
+        org.springframework.http.client.SimpleClientHttpRequestFactory factory = 
+            new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(250); // 250ms de timeout de conexion
+        factory.setReadTimeout(250);    // 250ms de timeout de lectura
+        this.restTemplate = new RestTemplate(factory);
+    }
 
     /**
      * Obtiene el estado de todos los procesos remotos en el cluster.
@@ -26,6 +34,7 @@ public class ProcessClient {
      */
     public List<Proceso> obtenerEstados(List<String> urls) {
         return IntStream.range(0, urls.size())
+                .parallel()
                 .mapToObj(i -> {
                     try {
                         Proceso p = restTemplate.getForObject(urls.get(i) + "/api/process/state", Proceso.class);
@@ -35,6 +44,7 @@ public class ProcessClient {
                     fallback.setActivo(false);
                     return fallback;
                 })
+                .sequential()
                 .collect(Collectors.toList());
     }
 

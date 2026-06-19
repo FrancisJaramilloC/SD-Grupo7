@@ -1,7 +1,0 @@
-/home/francisco-jaramillo/Escritorio/ProyectosU/SD-Grupo7/Practica_Bully/process/src/main/java/com/bully/process/ProcessApplication.java
-/home/francisco-jaramillo/Escritorio/ProyectosU/SD-Grupo7/Practica_Bully/process/src/main/java/com/bully/process/client/PeerClient.java
-/home/francisco-jaramillo/Escritorio/ProyectosU/SD-Grupo7/Practica_Bully/process/src/main/java/com/bully/process/config/ProcessConfig.java
-/home/francisco-jaramillo/Escritorio/ProyectosU/SD-Grupo7/Practica_Bully/process/src/main/java/com/bully/process/controller/ProcessController.java
-/home/francisco-jaramillo/Escritorio/ProyectosU/SD-Grupo7/Practica_Bully/process/src/main/java/com/bully/process/dto/ElectionMessage.java
-/home/francisco-jaramillo/Escritorio/ProyectosU/SD-Grupo7/Practica_Bully/process/src/main/java/com/bully/process/model/ProcessState.java
-/home/francisco-jaramillo/Escritorio/ProyectosU/SD-Grupo7/Practica_Bully/process/src/main/java/com/bully/process/service/BullyProcessService.java

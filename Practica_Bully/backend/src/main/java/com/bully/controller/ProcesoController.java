@@ -49,7 +49,7 @@ public class ProcesoController {
      * Desactiva un proceso por su ID. Si el proceso es el coordinador,
      * se marca como inactivo y queda a la espera de una nueva eleccion.
      *
-     * @param id Identificador numerico del proceso (1-5)
+     * @param id Identificador numerico del proceso (1-4)
      * @return Mapa con mensaje de confirmacion
      */
     @PostMapping("/{id}/desactivar")
@@ -65,7 +65,7 @@ public class ProcesoController {
     /**
      * Activa un proceso previamente desactivado por su ID.
      *
-     * @param id Identificador numerico del proceso (1-5)
+     * @param id Identificador numerico del proceso (1-4)
      * @return Mapa con mensaje de confirmacion
      */
     @PostMapping("/{id}/activar")

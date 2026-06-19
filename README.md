@@ -48,7 +48,7 @@ Practica_Bully/
 
 ### 1. Simulacion Local (En Memoria)
 
-El gateway gestiona 5 procesos en memoria. Es el modo por defecto.
+El gateway gestiona 4 procesos en memoria. Es el modo por defecto.
 ```properties
 cluster.enabled=false
 ```
@@ -58,12 +58,12 @@ cluster.enabled=false
 Cada proceso se ejecuta como una aplicacion Spring Boot independiente (una por maquina o contenedor). El gateway actua como proxy central de control, y los nodos se comunican de forma cruzada (peer-to-peer) para el consenso.
 ```properties
 cluster.enabled=true
-cluster.process-urls=http://192.168.1.10:8081,http://192.168.1.11:8082,http://192.168.1.12:8083,http://192.168.1.13:8084,http://192.168.1.14:8085
+cluster.process-urls=http://192.168.1.10:8081,http://192.168.1.11:8082,http://192.168.1.12:8083,http://192.168.1.13:8084
 ```
 
 ---
 
-## Guia de Despliegue Simplificada en Cluster (Uso de IPs de la 192.168.1.10 a la 192.168.1.14)
+## Guia de Despliegue Simplificada en Cluster (Uso de IPs de la 192.168.1.10 a la 192.168.1.13)
 
 Esta seccion explica paso a paso como desplegar el sistema usando la configuracion de red real de su equipo:
 
@@ -73,7 +73,6 @@ Esta seccion explica paso a paso como desplegar el sistema usando la configuraci
 * Maquina 2 (Computadora Fisica 2): `192.168.1.11` (Ejecuta el Proceso P2)
 * Maquina 3 (Computadora Fisica 3): `192.168.1.12` (Ejecuta el Proceso P3)
 * Maquina 4 (Maquina Virtual en la Computadora 1): `192.168.1.13` (Ejecuta el Proceso P4)
-* Maquina 5 (Computadora Fisica 4 o segunda VM): `192.168.1.14` (Ejecuta el Proceso P5)
 
 ### Paso 1: Configurar la Maquina Virtual (VirtualBox o similar)
 
@@ -92,12 +91,11 @@ Para la Maquina Virtual (IP `192.168.1.13`):
    mvn clean package -DskipTests
    ```
 2. Esto generara el archivo ejecutable `bully-process-1.0.0.jar` dentro del directorio `process/target/`.
-3. Transfiera este archivo `.jar` a las Maquinas 2, 3, 4 y 5 (puede usar memorias USB o comandos de red como `scp`):
+3. Transfiera este archivo `.jar` a las Maquinas 2, 3 y 4 (puede usar memorias USB o comandos de red como `scp`):
    ```bash
    scp process/target/bully-process-1.0.0.jar usuario@192.168.1.11:/home/usuario/
    scp process/target/bully-process-1.0.0.jar usuario@192.168.1.12:/home/usuario/
    scp process/target/bully-process-1.0.0.jar usuario@192.168.1.13:/home/usuario/
-   scp process/target/bully-process-1.0.0.jar usuario@192.168.1.14:/home/usuario/
    ```
 
 ### Paso 3: Ejecutar los Procesos en cada Maquina
@@ -106,36 +104,31 @@ Abra una terminal en cada maquina y ejecute el comando correspondiente de forma 
 
 #### Terminal de Maquina 1 (IP: 192.168.1.10): Iniciar Proceso P1 (Puerto 8081)
 ```bash
-java -jar bully-process-1.0.0.jar --server.port=8081 --process.id=1 --process.ip=192.168.1.10 --process.peers=http://192.168.1.11:8082,http://192.168.1.12:8083,http://192.168.1.13:8084,http://192.168.1.14:8085 --process.gateway-url=http://192.168.1.10:8080
+java -jar bully-process-1.0.0.jar --server.port=8081 --process.id=1 --process.ip=192.168.1.10 --process.peers=http://192.168.1.11:8082,http://192.168.1.12:8083,http://192.168.1.13:8084 --process.gateway-url=http://192.168.1.10:8080
 ```
 
 #### Terminal de Maquina 2 (IP: 192.168.1.11): Iniciar Proceso P2 (Puerto 8082)
 ```bash
-java -jar bully-process-1.0.0.jar --server.port=8082 --process.id=2 --process.ip=192.168.1.11 --process.peers=http://192.168.1.10:8081,http://192.168.1.12:8083,http://192.168.1.13:8084,http://192.168.1.14:8085 --process.gateway-url=http://192.168.1.10:8080
+java -jar bully-process-1.0.0.jar --server.port=8082 --process.id=2 --process.ip=192.168.1.11 --process.peers=http://192.168.1.10:8081,http://192.168.1.12:8083,http://192.168.1.13:8084 --process.gateway-url=http://192.168.1.10:8080
 ```
 
 #### Terminal de Maquina 3 (IP: 192.168.1.12): Iniciar Proceso P3 (Puerto 8083)
 ```bash
-java -jar bully-process-1.0.0.jar --server.port=8083 --process.id=3 --process.ip=192.168.1.12 --process.peers=http://192.168.1.10:8081,http://192.168.1.11:8082,http://192.168.1.13:8084,http://192.168.1.14:8085 --process.gateway-url=http://192.168.1.10:8080
+java -jar bully-process-1.0.0.jar --server.port=8083 --process.id=3 --process.ip=192.168.1.12 --process.peers=http://192.168.1.10:8081,http://192.168.1.11:8082,http://192.168.1.13:8084 --process.gateway-url=http://192.168.1.10:8080
 ```
 
 #### Terminal de Maquina 4 (Virtual - IP: 192.168.1.13): Iniciar Proceso P4 (Puerto 8084)
 ```bash
-java -jar bully-process-1.0.0.jar --server.port=8084 --process.id=4 --process.ip=192.168.1.13 --process.peers=http://192.168.1.10:8081,http://192.168.1.11:8082,http://192.168.1.12:8083,http://192.168.1.14:8085 --process.gateway-url=http://192.168.1.10:8080
-```
-
-#### Terminal de Maquina 5 (IP: 192.168.1.14): Iniciar Proceso P5 (Puerto 8085)
-```bash
-java -jar bully-process-1.0.0.jar --server.port=8085 --process.id=5 --process.ip=192.168.1.14 --process.peers=http://192.168.1.10:8081,http://192.168.1.11:8082,http://192.168.1.12:8083,http://192.168.1.13:8084 --process.gateway-url=http://192.168.1.10:8080
+java -jar bully-process-1.0.0.jar --server.port=8084 --process.id=4 --process.ip=192.168.1.13 --process.peers=http://192.168.1.10:8081,http://192.168.1.11:8082,http://192.168.1.12:8083 --process.gateway-url=http://192.168.1.10:8080
 ```
 
 ### Paso 4: Iniciar el Gateway Principal (En la Maquina 1)
 
 1. En la Maquina 1, edite el archivo `backend/src/main/resources/application.properties`.
-2. Configure el modo cluster e ingrese la lista exacta de las URLs de los 5 procesos:
+2. Configure el modo cluster e ingrese la lista exacta de las URLs de los 4 procesos:
    ```properties
    cluster.enabled=true
-   cluster.process-urls=http://192.168.1.10:8081,http://192.168.1.11:8082,http://192.168.1.12:8083,http://192.168.1.13:8084,http://192.168.1.14:8085
+   cluster.process-urls=http://192.168.1.10:8081,http://192.168.1.11:8082,http://192.168.1.12:8083,http://192.168.1.13:8084
    ```
 3. Ejecute el backend en la Maquina 1 (Puerto 8080):
    ```bash
@@ -147,7 +140,7 @@ java -jar bully-process-1.0.0.jar --server.port=8085 --process.id=5 --process.ip
    cd Practica_Bully/frontend
    npm run dev
    ```
-5. Abra el navegador en `http://localhost:5173`. Verificara que se muestran los 5 procesos y que P5 es el coordinador inicial.
+5. Abra el navegador en `http://localhost:5173`. Verificara que se muestran los 4 procesos y que P4 es el coordinador inicial.
 
 ---
 
@@ -160,71 +153,66 @@ Siga estos pasos exactos para verificar todas las caracteristicas del sistema en
 Esta prueba valida la deteccion de fallos y eleccion de un nuevo lider:
 
 1. **Estado Inicial:**
-   - Compruebe que la pantalla principal (Topologia de Red) muestra los 5 procesos (P1 a P5) encendidos.
-   - Verifique que P5 esta marcado como "Coordinador" (tiene el identificador mas alto).
+   - Compruebe que la pantalla principal (Topologia de Red) muestra los 4 procesos (P1 a P4) encendidos.
+   - Verifique que P4 esta marcado como "Coordinador" (tiene el identificador mas alto).
 
 2. **Simulacion de Falla:**
-   - Haga clic en el boton "Desactivar P5".
-   - Verifique que el circulo del proceso P5 cambia a color rojo y muestra el estado "Inactivo".
+   - Haga clic en el boton "Desactivar P4".
+   - Verifique que el circulo del proceso P4 cambia a color rojo y muestra el estado "Inactivo".
 
 3. **Disparo de Eleccion:**
    - Haga clic en el boton "Elegir desde P2".
    - Observe la consola de logs en tiempo real en la parte inferior:
-     - P2 envia mensajes de tipo ELECTION a P3, P4 y P5.
-     - P3 y P4 responden con OK a P2 (P5 no responde por estar inactivo).
-     - P3 y P4 inician sus propias elecciones enviando mensajes a los superiores.
-     - Al no recibir OK de ningun superior activo, P4 envia mensajes de tipo COORDINATOR a todos los nodos activos.
-   - Verifique en la interfaz que el nodo P4 ahora es el "Coordinador".
+     - P2 envia mensajes de tipo ELECTION a P3 y P4.
+     - P3 responde con OK a P2 (P4 no responde por estar inactivo).
+     - P3 inicia su propia eleccion enviando mensajes a los superiores (P4).
+     - Al no recibir OK de ningun superior activo, P3 envia mensajes de tipo COORDINATOR a todos los nodos activos.
+   - Verifique en la interfaz que el nodo P3 ahora es el "Coordinador".
 
 4. **Reactivacion del Lider Anterior:**
-   - Haga clic en el boton "Reactivar P5".
-   - El proceso P5 iniciara su recuperacion y reclamara el rol de "Coordinador" de forma automatica al comprobar que su ID es superior.
-   - Verifique que el rol de "Coordinador" retorna de P4 a P5 de forma automatica.
+   - Haga clic en el boton "Reactivar P4".
+   - El proceso P4 iniciara su recuperacion y reclamara el rol de "Coordinador" de forma automatica al comprobar que su ID es superior.
+   - Verifique que el rol de "Coordinador" retorna de P3 a P4 de forma automatica.
 
 ### Parte 2: Consenso Bizantino (Tolerancia a Fallos)
 
 Esta prueba valida la capacidad del sistema de resistir mentiras de nodos bizantinos usando la formula de Lamport: `N >= 3f + 1`.
 
 1. **Caso de Prueba 1: Sin fallas bizantinas (Todos los nodos son honestos)**
-   - Asegurese de que los 5 nodos estan activos y todos estan marcados como "Honestos" (botones grises).
+   - Asegurese de que los 4 nodos estan activos y todos estan marcados como "Honestos" (botones grises).
    - Seleccione el voto honesto como "SI" en la lista desplegable.
    - Haga clic en el boton "Iniciar Consenso".
    - **Resultado:**
      - En la matriz de votos cruzados, todas las celdas muestran "SI".
      - Todos los procesos deciden localmente "SI".
      - El resumen indica: "Consenso alcanzado. Todos los nodos honestos acordaron la misma decision local (SI) para aprobar la transaccion."
-     - Analisis: `N = 5`, `f = 0`. Condicion `5 >= 3(0) + 1` (5 >= 1) se cumple.
+     - Analisis: `N = 4`, `f = 0`. Condicion `4 >= 3(0) + 1` (4 >= 1) se cumple.
 
 2. **Caso de Prueba 2: Un nodo bizantino (f = 1)**
    - Configure a P3 como "Bizantino" haciendo clic en su boton (cambiara a color purpura).
    - Haga clic en "Iniciar Consenso".
    - **Analisis de Traicion:**
-     - El nodo P3 (bizantino) envia "SI" a los nodos con ID impar (P1, P3, P5) y "NO" a los nodos con ID par (P2, P4).
+     - El nodo P3 (bizantino) envia "SI" a los nodos con ID impar (P1, P3) y "NO" a los nodos con ID par (P2, P4).
    - **Resultado:**
      - Observe la fila de P3 en la matriz: tiene valores inconsistentes (celdas "SI" y "NO" mezcladas).
      - Revise las decisiones locales calculadas por mayoria simple en los nodos honestos:
-       - P1 recibe: de P1(SI), P2(SI), P3(SI), P4(SI), P5(SI) -> Mayoria de "SI". Decide "SI".
-       - P2 recibe: de P1(SI), P2(SI), P3(NO), P4(SI), P5(SI) -> Mayoria de "SI" (4 a 1). Decide "SI".
-       - P4 recibe: de P1(SI), P2(SI), P3(NO), P4(SI), P5(SI) -> Mayoria de "SI" (4 a 1). Decide "SI".
-       - P5 recibe: de P1(SI), P2(SI), P3(SI), P4(SI), P5(SI) -> Mayoria de "SI". Decide "SI".
-     - Compruebe que todos los nodos honestos (P1, P2, P4 y P5) decidieron "SI" de manera uniforme. El consenso se alcanzo exitosamente.
-     - Analisis: `N = 5`, `f = 1`. Condicion `5 >= 3(1) + 1` (5 >= 4) se cumple.
+       - P1 recibe: de P1(SI), P2(SI), P3(SI), P4(SI) -> Mayoria de "SI". Decide "SI".
+       - P2 recibe: de P1(SI), P2(SI), P3(NO), P4(SI) -> Mayoria de "SI" (3 a 1). Decide "SI".
+       - P4 recibe: de P1(SI), P2(SI), P3(NO), P4(SI) -> Mayoria de "SI" (3 a 1). Decide "SI".
+     - Compruebe que todos los nodos honestos (P1, P2 y P4) decidieron "SI" de manera uniforme. El consenso se alcanzo exitosamente.
+     - Analisis: `N = 4`, `f = 1`. Condicion `4 >= 3(1) + 1` (4 >= 4) se cumple.
 
 3. **Caso de Prueba 3: Dos nodos bizantinos (f = 2)**
    - Configure a P3 y P4 como "Bizantinos" (botones en color purpura).
    - Haga clic en "Iniciar Consenso".
    - **Analisis de Ruptura:**
-     - Con 2 traidores en una red de 5 nodos activos, la condicion de Lamport todavia se cumple (`5 >= 3(2) + 1` -> `5 >= 7` es Falso).
+     - Con 2 traidores en una red de 4 nodos activos, la condicion de Lamport no se cumple (`4 >= 3(2) + 1` -> `4 >= 7` es Falso).
      - Al recolectar votos, las mayorias locales de los nodos honestos se dividen debido a la alta proporcion de mentiras.
    - **Resultado:**
-     - Observe las decisiones finales de los nodos honestos (P1, P2 y P5):
-       - P1 (ID impar) recibe: de P1(SI), P2(SI), P3(SI), P4(SI), P5(SI) -> Decide "SI".
-       - P2 (ID par) recibe: de P1(SI), P2(SI), P3(NO), P4(NO), P5(SI) -> Recibe 3 "SI" y 2 "NO". Mayoria de "SI". Decide "SI".
-       - P5 (ID impar) recibe: de P1(SI), P2(SI), P3(SI), P4(SI), P5(SI) -> Decide "SI".
-       - Si ahora desactivamos al nodo P1 (para tener `N = 4` activos y `f = 2` bizantinos):
-         - P2 (ID par) recibe: de P2(SI), P3(NO), P4(NO), P5(SI) -> Recibe 2 "SI" y 2 "NO" (Empate). Decide "NO".
-         - P5 (ID impar) recibe: de P2(SI), P3(SI), P4(SI), P5(SI) -> Recibe 4 "SI". Decide "SI".
-         - Las decisiones finales difieren (P2 decide "NO" y P5 decide "SI"), rompiendo el consenso de la red.
+     - Observe las decisiones finales de los nodos honestos (P1 y P2):
+       - P1 (ID impar) recibe: de P1(SI), P2(SI), P3(SI), P4(SI) -> Decide "SI".
+       - P2 (ID par) recibe: de P1(SI), P2(SI), P3(NO), P4(NO) -> Recibe 2 "SI" y 2 "NO" (Empate). Decide "NO".
+       - Las decisiones finales difieren (P1 decide "SI" y P2 decide "NO"), rompiendo el consenso de la red.
      - Compruebe que la UI muestra la alerta roja: "Consenso fallido. La presencia de fallas bizantinas impidio que la mayoria honesta acordara un valor uniforme."
      - Analisis: `N = 4`, `f = 2`. Condicion `4 >= 3(2) + 1` (4 >= 7) no se cumple. El consenso fallado demuestra la exactitud practica de la cota de tolerancia.
 

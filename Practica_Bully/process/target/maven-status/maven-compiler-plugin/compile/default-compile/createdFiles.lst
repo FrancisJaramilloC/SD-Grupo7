@@ -1,7 +1,0 @@
-com/bully/process/service/BullyProcessService.class
-com/bully/process/model/ProcessState.class
-com/bully/process/config/ProcessConfig.class
-com/bully/process/controller/ProcessController.class
-com/bully/process/ProcessApplication.class
-com/bully/process/client/PeerClient.class
-com/bully/process/dto/ElectionMessage.class

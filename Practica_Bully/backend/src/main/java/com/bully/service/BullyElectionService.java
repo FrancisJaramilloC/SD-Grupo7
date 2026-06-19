@@ -27,10 +27,10 @@ public class BullyElectionService {
     }
 
     private void inicializarProcesos() {
-        for (int i = 1; i <= 5; i++) {
+        for (int i = 1; i <= 4; i++) {
             procesos.add(new Proceso(i));
         }
-        Proceso coordinadorInicial = obtenerProcesoPorId(5);
+        Proceso coordinadorInicial = obtenerProcesoPorId(4);
         coordinadorInicial.setCoordinador(true);
     }
 
@@ -379,6 +379,10 @@ public class BullyElectionService {
                 .filter(p -> !p.isBizantino())
                 .collect(Collectors.toList());
 
+        int f = activos.size() - honestosActivos.size();
+        int N = activos.size();
+        boolean lamportCumplida = N >= 3 * f + 1;
+
         boolean consensoAlcanzado = true;
         if (!honestosActivos.isEmpty()) {
             String primeraDecision = decisiones.get(honestosActivos.get(0).getId());
@@ -388,6 +392,10 @@ public class BullyElectionService {
                     break;
                 }
             }
+        }
+        // Si la condición de Lamport está violada y hay bizantinos, el consenso no es seguro
+        if (!lamportCumplida && f > 0) {
+            consensoAlcanzado = false;
         }
 
         // Simulación visual en segundo plano para animar el intercambio de mensajes en la UI

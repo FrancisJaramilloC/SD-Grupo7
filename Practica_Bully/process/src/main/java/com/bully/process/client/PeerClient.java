@@ -15,11 +15,16 @@ import org.springframework.web.client.RestTemplate;
 public class PeerClient {
 
     private static final Logger log = LoggerFactory.getLogger(PeerClient.class);
-    private final RestTemplate restTemplate = new RestTemplate();
+    private final RestTemplate restTemplate;
     private final ProcessConfig processConfig;
 
     public PeerClient(ProcessConfig processConfig) {
         this.processConfig = processConfig;
+        org.springframework.http.client.SimpleClientHttpRequestFactory factory = 
+            new org.springframework.http.client.SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(250); // 250ms de timeout de conexion
+        factory.setReadTimeout(250);    // 250ms de timeout de lectura
+        this.restTemplate = new RestTemplate(factory);
     }
 
     /**
